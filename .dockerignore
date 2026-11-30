@@ -1,0 +1,11 @@
+.git
+.github
+.env*
+.aws
+.agents
+.codex
+**/node_modules
+dist
+dist-ssr
+docker-build
+*.log

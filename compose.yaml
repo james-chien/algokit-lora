@@ -1,0 +1,17 @@
+services:
+  lora:
+    build:
+      context: .
+      args:
+        VITE_LOCALNET_PROXY: "true"
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./docker/localnet.conf:/etc/nginx/localnet/localnet.conf:ro
+    networks:
+      - algorand
+
+networks:
+  algorand:
+    external: true
+    name: algorand

@@ -45,22 +45,27 @@ export const TESTNET_FEE_SINK_ADDRESS = 'A7NMWS3NT3IUDMLVO26ULGXGIIOUQ3ND2TXSER6
 export const BETANET_FEE_SINK_ADDRESS = 'A7NMWS3NT3IUDMLVO26ULGXGIIOUQ3ND2TXSER6EBGRZNOBOUIQXHIBGDE'
 export const FNET_FEE_SINK_ADDRESS = 'FEESINK7OJKODDB5ZB4W2SRYPUSTOTK65UDCUYZ5DB4BW3VOHDHGO6JUNE'
 
+function localnetEndpoint(service: 'algod' | 'kmd' | 'indexer', defaultPort: number) {
+  if (import.meta.env.VITE_LOCALNET_PROXY === 'true') {
+    const { origin, port, protocol } = window.location
+    return { server: `${origin}/localnet-api/${service}/`, port: Number(port || (protocol === 'https:' ? 443 : 80)) }
+  }
+  return { server: 'http://localhost/', port: defaultPort }
+}
+
 export const defaultNetworkConfigs: Record<NetworkId, NetworkConfig> = {
   [localnetId]: {
     name: 'LocalNet',
     indexer: {
-      server: 'http://localhost/',
-      port: 8980,
+      ...localnetEndpoint('indexer', 8980),
       token: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
     },
     algod: {
-      server: 'http://localhost/',
-      port: 4001,
+      ...localnetEndpoint('algod', 4001),
       token: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
     },
     kmd: {
-      server: 'http://localhost/',
-      port: 4002,
+      ...localnetEndpoint('kmd', 4002),
       token: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
     },
     walletIds: localnetWalletIds,

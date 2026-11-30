@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
+  readonly VITE_LOCALNET_PROXY?: string
   readonly VITE_DISPENSER_AUTH0_DOMAIN: string
   readonly VITE_DISPENSER_AUTH0_CLIENT_ID: string
   readonly VITE_DISPENSER_AUTH0_AUDIENCE: string

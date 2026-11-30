@@ -56,6 +56,61 @@ As part of this evaluation, we came up with several design goals, which are:
 
 - Installable app with tighter AlgoKit tooling integration.
 
+## Run with Docker
+
+From the source directory, build and run the image:
+
+```sh
+docker build --build-arg SOURCE_REVISION="$(git rev-parse HEAD)" -t algokit-lora:local .
+docker run --rm -p 127.0.0.1:8080:80 algokit-lora:local
+```
+
+Open http://localhost:8080. In this standalone setup, your browser connects directly to the configured Algorand endpoints, so those endpoints must be reachable from the browser.
+
+### Connect to an existing Docker LocalNet
+
+If Algod, KMD, and Indexer are already running on the external Docker network `algorand`, start Lora with Docker Compose:
+
+```sh
+docker compose up --build -d
+```
+
+Open http://127.0.0.1:8080/localnet. Compose enables same-origin proxy routes so Lora can use Docker service names through Nginx:
+
+| Browser path | Docker endpoint |
+| --- | --- |
+| `/localnet-api/algod/` | `http://localnet-algod:8080` |
+| `/localnet-api/kmd/` | `http://localnet-algod:7833` |
+| `/localnet-api/indexer/` | `http://localnet-indexer:8980` |
+
+Lora publishes port 8080 on the host loopback interface. The Compose setup uses Lora's standard LocalNet API tokens. If your network uses different tokens or Lora has a saved LocalNet configuration, update or reset the LocalNet settings in the browser.
+
+### Dispenser configuration
+
+The image uses the upstream production TestNet dispenser configuration. To use a different deployment, pass the `VITE_*` build arguments listed in the Dockerfile. Vite embeds these values in the public browser bundle at build time. Dispenser sign-in requires the deployment URL to be allowed by the Auth0 application.
+
+### Prepare and publish an upstream release
+
+Run the updater with Python 3 and Git installed:
+
+```sh
+python3 scripts/update-docker.py
+```
+
+The script checks GitHub's latest stable release against the checkout's package version. For a newer release, it downloads the tagged source into `docker-build/<tag>/` and generates a Dockerfile with the release commit embedded. It prints the build context to use and reuses a context already prepared for that tag. If the checkout is already up to date, use the repository root as the build context.
+
+Set the Docker Hub repository, release tag, and build context before running these commands. For a build from the repository root, you can also pass the `SOURCE_REVISION` argument shown above.
+
+```sh
+image=YOUR_DOCKER_HUB_USERNAME/algokit-lora
+tag=vX.Y.Z
+context="docker-build/$tag" # Use context=. when building the current checkout.
+
+docker build -t "$image:$tag" "$context"
+docker login
+docker push "$image:$tag"
+```
+
 ## Contributing
 
 See the [contributing page](./CONTRIBUTING.md) to learn about making improvements to the CLI tool itself, including developer setup instructions.
