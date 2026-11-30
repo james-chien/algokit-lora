@@ -85,6 +85,19 @@ Open http://127.0.0.1:8080/localnet. Compose enables same-origin proxy routes so
 
 Lora publishes port 8080 on the host loopback interface. The Compose setup uses Lora's standard LocalNet API tokens. If your network uses different tokens or Lora has a saved LocalNet configuration, update or reset the LocalNet settings in the browser.
 
+### Publish the Compose image to Docker Hub
+
+Create a Docker Hub repository named `algokit-lora` and replace `YOUR_DOCKER_HUB_USERNAME` with your Docker Hub username or organization:
+
+```sh
+docker compose build lora
+docker tag algokit-lora:latest YOUR_DOCKER_HUB_USERNAME/algokit-lora:latest
+docker login
+docker push YOUR_DOCKER_HUB_USERNAME/algokit-lora:latest
+```
+
+For LocalNet, run the published image with the `algorand` network and Nginx proxy configuration from `compose.yaml`.
+
 ### Dispenser configuration
 
 The image uses the upstream production TestNet dispenser configuration. To use a different deployment, pass the `VITE_*` build arguments listed in the Dockerfile. Vite embeds these values in the public browser bundle at build time. Dispenser sign-in requires the deployment URL to be allowed by the Auth0 application.
